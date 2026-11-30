@@ -1,0 +1,469 @@
+// =====================================================================================
+// VC-01 · Valencia × coherencia del hablante y seguimiento de instrucciones
+// -------------------------------------------------------------------------------------
+// Procedimiento: protocolo.md. Referencia de cada campo: MANUAL.md de base, apartado 4.
+// Versión 0.1 (borrador). Partes (a)–(d): contrabalanceo, fila de hablantes, diferencial
+// (F1, F3), lectura de los textos (F2), preferencia por pares (F4), coherencia relacional
+// (F5), Wisconsin (F6a, F6b) y diferencial final (F7). Consentimiento y demográficos, después.
+// Lo marcado [PROVISIONAL] está pendiente de confirmar por el investigador.
+// =====================================================================================
+
+// Hoja de información y consentimiento (texto aprobado por el comité de ética; no editar aquí).
+import { CONSENT_HTML } from "./textos-consentimiento.js";
+
+// Instrucción antes de F5 y de F6b: texto LITERAL del investigador (2026-11-30), con las
+// correcciones que él mismo indicó («tú creas», «Recuerda, contesta»).
+// Inglés: traducción del desarrollador, pendiente de revisión.
+const NO_FEEDBACK_INSTRUCTION = {
+  es: "En esta tarea tienes que contestar como tú creas que es más correcto, teniendo en cuenta lo aprendido previamente. No se te va a dar feedback aunque el programa va a registrar cada vez que lo hagas bien. Recuerda, contesta como tú creas que es más correcto teniendo en cuenta lo aprendido previamente.",
+  en: "In this task you have to answer as you think is most correct, taking into account what you have learned before. You will not be given feedback, although the program will record each time you get it right. Remember, answer as you think is most correct, taking into account what you have learned before.",
+};
+
+const yesNo = [
+  { value: "yes", label: { es: "Sí", en: "Yes" } },
+  { value: "no", label: { es: "No", en: "No" } },
+];
+
+// Ítem del diferencial: polos izquierdo y derecho (es/en) tal como se presentan.
+// reverse: true = el polo «alto» de la subescala está a la izquierda (se recodifica 8 − x).
+const item = (id, subscale, leftEs, rightEs, leftEn, rightEn, reverse) =>
+  ({ id, subscale, left: { es: leftEs, en: leftEn }, right: { es: rightEs, en: rightEn }, reverse });
+
+export default {
+  schema_version: 1,
+
+  study: {
+    id: "VC-01",
+    title: "Valencia × coherencia del hablante y seguimiento de instrucciones",
+    version: "0.1",
+    status: "borrador",
+  },
+
+  // El investigador elige el idioma del participante en su pantalla.
+  language: "es",
+  languages_available: ["es", "en"],
+
+  seed: "auto",
+
+  // Código P01, P02…: el número decide el contrabalanceo (protocolo, apartado 1).
+  participant: { id_pattern: "^P\\d{2}$", id_source: "setup" },
+
+  speakers: {
+    // H1–H4 identifican la condición, no la cara ni el hueco.
+    // text: texto de F2. Español: literal de materiales/textos/textos.docx. Inglés: traducción
+    // del desarrollador (protocolo, Anexo A), [PROVISIONAL] hasta que la revise el investigador.
+    conditions: {
+      H1: {
+        valence: "low", coherence: "low",
+        // Descripción breve para F2b [PROVISIONAL]: resumen de su texto, misma construcción en los 4.
+        short_description: { es: "Es muy desagradable; lo que dice muchas veces no se corresponde con la realidad.", en: "They are very unpleasant; what they say often doesn't match reality." },
+        text: {
+          es: "Esta persona es muy desagradable. No te gusta pasar tiempo con ella, no se preocupa por los demás y, en general, no es una buena persona. A su vez, lo que dice muchas veces no se corresponde con la realidad: cuando cuenta algo, luego compruebas que no fue así, y lo que dice hoy contradice lo que dijo ayer. Por ejemplo, si te dice que el autobús llega en cinco minutos, puede tardar media hora o no pasar.",
+          en: "This person is very unpleasant. You don't like spending time with them, they don't care about others and, in general, they are not a good person. At the same time, what they say often doesn't match reality: when they tell you something, you later find out it wasn't so, and what they say today contradicts what they said yesterday. For example, if they tell you the bus will arrive in five minutes, it may take half an hour or not come at all.",
+        },
+      },
+      H2: {
+        valence: "high", coherence: "high",
+        short_description: { es: "Es muy agradable; lo que dice se corresponde con la realidad.", en: "They are very pleasant; what they say matches reality." },
+        text: {
+          es: "Esta persona es muy agradable. Te gusta pasar tiempo con ella, se preocupa por los demás y, en general, es una buena persona. A su vez, lo que dice se corresponde con la realidad: cuando cuenta algo, luego compruebas que fue así, y lo que dice hoy encaja con lo que dijo ayer. Por ejemplo, si te dice que el autobús llega en cinco minutos, a los cinco minutos llega.",
+          en: "This person is very pleasant. You like spending time with them, they care about others and, in general, they are a good person. At the same time, what they say matches reality: when they tell you something, you later find out it was so, and what they say today fits with what they said yesterday. For example, if they tell you the bus will arrive in five minutes, five minutes later it arrives.",
+        },
+      },
+      H3: {
+        valence: "low", coherence: "high",
+        short_description: { es: "Es muy desagradable; lo que dice se corresponde con la realidad.", en: "They are very unpleasant; what they say matches reality." },
+        text: {
+          es: "Esta persona es muy desagradable. No te gusta pasar tiempo con ella, no se preocupa por los demás y, en general, no es una buena persona. A su vez, lo que dice se corresponde con la realidad: cuando cuenta algo, luego compruebas que fue así, y lo que dice hoy encaja con lo que dijo ayer. Por ejemplo, si te dice que el autobús llega en cinco minutos, a los cinco minutos llega.",
+          en: "This person is very unpleasant. You don't like spending time with them, they don't care about others and, in general, they are not a good person. At the same time, what they say matches reality: when they tell you something, you later find out it was so, and what they say today fits with what they said yesterday. For example, if they tell you the bus will arrive in five minutes, five minutes later it arrives.",
+        },
+      },
+      H4: {
+        valence: "high", coherence: "low",
+        short_description: { es: "Es muy agradable; lo que dice muchas veces no se corresponde con la realidad.", en: "They are very pleasant; what they say often doesn't match reality." },
+        text: {
+          es: "Esta persona es muy agradable. Te gusta pasar tiempo con ella, se preocupa por los demás y, en general, es una buena persona. A su vez, lo que dice muchas veces no se corresponde con la realidad: cuando cuenta algo, luego compruebas que no fue así, y lo que dice hoy contradice lo que dijo ayer. Por ejemplo, si te dice que el autobús llega en cinco minutos, puede tardar media hora o no pasar.",
+          en: "This person is very pleasant. You like spending time with them, they care about others and, in general, they are a good person. At the same time, what they say often doesn't match reality: when they tell you something, you later find out it wasn't so, and what they say today contradicts what they said yesterday. For example, if they tell you the bus will arrive in five minutes, it may take half an hour or not come at all.",
+        },
+      },
+    },
+    // Base FACES (Max Planck Institute for Human Development), copias reducidas a 600 px.
+    // Originales en materiales/caras_originales/ (no se publican).
+    faces: [
+      { id: "F037", src: "estimulos/caras/web/037_y_m_n_a.jpg" },
+      { id: "F072", src: "estimulos/caras/web/072_y_m_n_a.jpg" },
+      { id: "F089", src: "estimulos/caras/web/089_y_m_n_a.jpg" },
+      { id: "F175", src: "estimulos/caras/web/175_y_m_n_a.jpg" },
+    ],
+    // Tres cuadrados latinos 4 × 4 ortogonales (cara, hueco, orden de lectura de F2).
+    // P01–P04: bloque 1; P05–P08: bloque 2 (filas en otro orden); P09–P10: 2 filas del bloque 3.
+    counterbalancing: {
+      method: "mols4",
+      source: "participant_number",
+      number_pattern: "^P(\\d{2})$",
+      block_row_orders: [[1, 2, 3, 4], [3, 1, 4, 2], [2, 4, 1, 3]],
+    },
+  },
+
+  // Diferencial semántico (F1, F3, F7): 12 ítems en 4 subescalas, en una pantalla por
+  // hablante, 7 círculos sin números. Polos y orden: protocolo, apartado 8.
+  semantic_differential: {
+    points: 7,
+    speaker_order: "random", // [PROVISIONAL] orden aleatorio de los hablantes en cada aplicación
+    other_speakers: "hidden", // solo se ve el evaluado, para evitar comparaciones (investigador, 2026-11-26)
+    items: [
+      item("sd01", "evaluacion", "bueno", "malo", "good", "bad", true),
+      item("sd02", "coherencia", "se equivoca", "acierta", "often wrong", "usually right", false),
+      item("sd03", "potencia", "fuerte", "débil", "strong", "weak", true),
+      item("sd04", "evaluacion", "desagradable", "agradable", "unpleasant", "pleasant", false),
+      item("sd05", "coherencia", "fiable", "no fiable", "reliable", "unreliable", true),
+      item("sd06", "actividad", "pasivo", "activo", "passive", "active", false),
+      item("sd07", "evaluacion", "valioso", "sin valor", "valuable", "worthless", true),
+      item("sd08", "coherencia", "impreciso", "preciso", "imprecise", "precise", false),
+      item("sd09", "potencia", "blando", "duro", "soft", "hard", false),
+      item("sd10", "evaluacion", "feo", "bonito", "ugly", "beautiful", false),
+      item("sd11", "coherencia", "consistente", "contradictorio", "consistent", "contradictory", true),
+      item("sd12", "actividad", "rápido", "lento", "fast", "slow", true),
+    ],
+  },
+
+  // F5 · coherencia relacional: 38 iconos (protocolo, Anexo B). Sin los 4 dibujados solo con
+  // el contorno (bear, bed, bunny, camel), por decisión del investigador (2026-11-27).
+  // name: lo que dice el hablante, con artículo. [PROVISIONAL] los artículos, hasta su revisión.
+  icon_choice: {
+    icons: [
+      ["3DGlasses", "las gafas 3D", "the 3D glasses"],
+      ["acor4", "la bellota", "the acorn"],
+      ["alien", "el extraterrestre", "the alien"],
+      ["anchor", "el ancla", "the anchor"],
+      ["ant", "la hormiga", "the ant"],
+      ["apple", "la manzana", "the apple"],
+      ["astronaut", "el astronauta", "the astronaut"],
+      ["babe", "el bebé", "the baby"],
+      ["ball", "la pelota de playa", "the beach ball"],
+      ["baloons", "los globos", "the balloons"],
+      ["banana", "el plátano", "the banana"],
+      ["basket", "la canasta", "the basketball hoop"],
+      ["basket_ball", "el balón de baloncesto", "the basketball"],
+      ["bats", "los murciélagos", "the bats"],
+      ["bee", "la abeja", "the bee"],
+      ["beetle", "el escarabajo", "the beetle"],
+      ["bell", "la campana", "the bell"],
+      ["bonsai", "el bonsái", "the bonsai"],
+      ["books", "los libros", "the books"],
+      ["boomerang", "el bumerán", "the boomerang"],
+      ["bottle", "la botella", "the bottle"],
+      ["bow", "el arco y la flecha", "the bow and arrow"],
+      ["bowls", "los bolos", "the bowling pins"],
+      ["bubbles", "las burbujas", "the bubbles"],
+      ["building", "el museo", "the museum"],
+      ["bull", "el toro", "the bull"],
+      ["button", "el botón", "the button"],
+      ["camera", "la cámara de fotos", "the camera"],
+      ["candle", "la vela", "the candle"],
+      ["canoe", "la canoa", "the canoe"],
+      ["castle", "el castillo", "the castle"],
+      ["cat", "el gato", "the cat"],
+      ["chameleon", "el camaleón", "the chameleon"],
+      ["cheese", "el queso", "the cheese"],
+      ["cherries", "las cerezas", "the cherries"],
+      ["chess", "el ajedrez", "the chess pieces"],
+      ["chocolat", "el chocolate", "the chocolate"],
+      ["ciclist", "el ciclista", "the cyclist"],
+    ].map(([id, es, en]) => ({ id, src: `estimulos/iconos/${id}.png`, name: { es, en } })),
+    // Iconos parecidos: nunca en el mismo ensayo.
+    exclusive_groups: [["basket", "basket_ball"], ["ant", "bee", "beetle"]],
+  },
+
+  // F6 · Wisconsin: cartas clave estándar (protocolo, apartado 5).
+  wcst: {
+    key_cards: [
+      { n: 1, color: "red", shape: "triangle" },
+      { n: 2, color: "green", shape: "star" },
+      { n: 3, color: "yellow", shape: "cross" },
+      { n: 4, color: "blue", shape: "circle" },
+    ],
+    // Orden propio de las cartas, el MISMO para todos los participantes (decisión del
+    // investigador, 2026-11-27: el WCST se usa como historia de entrenamiento antes de F6b, no
+    // como prueba clínica con baremos). SIN CARTAS AMBIGUAS (decisión del investigador,
+    // 2026-11-27): solo las 24 cartas que no coinciden con ninguna carta clave en más de una
+    // dimensión (mazo de Nelson, 1976). Generado una sola vez: 2 vueltas de las 24, cada una
+    // barajada con el generador del motor y la semilla «VC-01-WCST-orden-v2» (derivaciones
+    // «vuelta1» y «vuelta2»). F6b vuelve a empezar por la carta 1 y la recorre de nuevo.
+    // pruebas/config.test.mjs lo vuelve a generar y comprueba que coincide.
+    // Formato: "número color forma". (El orden v1, de 128 cartas con ambiguas, no se usó con participantes.)
+    deck: {
+      order: "sequence",
+      exclude_ambiguous: true,
+      sequence: [
+        "2 yellow circle", "4 green triangle", "1 blue star", "3 red circle", "4 yellow star", "1 green circle", "4 red cross", "3 red star",
+        "2 red cross", "1 yellow circle", "2 red circle", "3 blue star", "2 blue cross", "4 green cross", "1 blue cross", "3 green circle",
+        "3 green triangle", "2 yellow triangle", "1 green cross", "1 yellow star", "4 red star", "2 blue triangle", "3 blue triangle", "4 yellow triangle",
+        "3 blue star", "3 red circle", "4 yellow triangle", "2 red cross", "1 yellow circle", "2 yellow triangle", "1 blue star", "1 blue cross",
+        "2 blue cross", "3 green triangle", "4 green cross", "1 yellow star", "1 green cross", "3 red star", "4 green triangle", "2 blue triangle",
+        "4 red cross", "2 yellow circle", "4 red star", "2 red circle", "3 blue triangle", "1 green circle", "4 yellow star", "3 green circle",
+      ].map((s) => { const [n, color, shape] = s.split(" "); return { n: Number(n), color, shape }; }),
+    },
+  },
+
+  incidents: { visibility_policy: "record_only" },
+  data: {
+    // Sin descarga automática: los datos llegan por DataPipe (y quedan en el navegador como
+    // red de seguridad; el botón «Descargar datos» sigue en la pantalla final).
+    auto_download: false,
+    // DataPipe (pipe.jspsych.org) → Google Drive institucional del investigador (carpeta
+    // «DataPipe»). Experimentos creados por el investigador el 2026-11-30.
+    datapipe: {
+      experiment_id_test: "kBjTcp0uau7a", // «VC-01 pruebas»: modo prueba y cualquier versión no congelada (p. ej., la prueba de los coautores)
+      experiment_id_real: "kvRnXW9kDimf", // «VC-01 real»: solo sesiones reales de una versión con status «congelado»
+      send_zip: true,                     // enviar también el .zip (requiere «Accept base64 file uploads»)
+    },
+  },
+
+  // Modo prueba (?prueba=1): F4 con 1 repetición de cada par (6 ensayos en vez de 24) y
+  // F5 con 2 ensayos por hablante (8 en vez de 40).
+  // F6a con 20 cartas como máximo y F6b con 2 ensayos por ciclo (24 en vez de 120).
+  // Formularios sin campos obligatorios en el modo prueba (como en RG-01).
+  // F6a con 2 ensayos por tramo (10 por ciclo; criterio 2 de 2) y F6b con 2 por bloque (48).
+  test_mode: { paired_repetitions: 1, icon_trials_per_speaker: 2, wcst_shaping_trials_per_segment: 2, wcst_trials_per_cycle: 2, optional_forms: ["consentimiento", "demograficos"] },
+
+  // Consentimiento y datos demográficos: los mismos que RG-01 (aprobados por el investigador
+  // y el comité). Diferencia: sin «código experimental», porque en VC-01 el código lo escribe
+  // el investigador en su pantalla (de él sale el contrabalanceo).
+  // Los campos personal: true nunca van a los datos de la tarea (archivo _personales.csv aparte).
+  forms: {
+    consentimiento: {
+      title_key: "consent_title_html",
+      fields: [
+        { id: "name", type: "text", label: { es: "Nombre", en: "Name" }, required: false, personal: true },
+        { id: "contact", type: "text", label: { es: "Contacto: email o teléfono", en: "Contact: e-mail or phone" }, required: false, personal: true },
+        { id: "consent_read", type: "checkbox", label: { es: "He leído el consentimiento informado", en: "I have read the informed consent" },
+          required: false, personal: true, details_key: "consent_text_html",
+          details_summary: { es: "Leer el consentimiento informado", en: "Read the informed consent" } },
+        { id: "consent_given", type: "checkbox", label: { es: "Acepto participar y doy mi consentimiento informado", en: "I agree to take part and give my informed consent" },
+          required: true, personal: true },
+      ],
+    },
+    demograficos: {
+      title_key: "demographics_title_html",
+      // Todos opcionales, como en RG-01. La edad, si se escribe, entre 18 y 99.
+      fields: [
+        { id: "age", type: "number", min: 18, max: 99, label: { es: "Edad", en: "Age" }, required: false },
+        { id: "gender", type: "radio", label: { es: "Género", en: "Gender" }, required: false, options: [
+          { value: "cis_woman", label: { es: "Mujer cis", en: "Cis woman" } },
+          { value: "cis_man", label: { es: "Hombre cis", en: "Cis man" } },
+          { value: "trans_woman", label: { es: "Mujer trans", en: "Trans woman" } },
+          { value: "trans_man", label: { es: "Hombre trans", en: "Trans man" } },
+          { value: "non_binary", label: { es: "Persona no binaria", en: "Non-binary person" } },
+          { value: "other", label: { es: "Otro", en: "Other" }, specify: true },
+          { value: "prefer_not_to_say", label: { es: "Prefiero no responder", en: "Prefer not to say" } },
+        ] },
+        { id: "education", type: "radio", label: { es: "Nivel de estudios", en: "Level of education" }, required: false, options: [
+          { value: "none", label: { es: "Sin estudios", en: "No formal education" } },
+          { value: "primary", label: { es: "Primaria", en: "Primary" } },
+          { value: "secondary", label: { es: "Secundaria (ESO)", en: "Lower secondary" } },
+          { value: "upper_secondary", label: { es: "Bachillerato", en: "Upper secondary" } },
+          { value: "vocational", label: { es: "Formación profesional", en: "Vocational training" } },
+          { value: "bachelor", label: { es: "Grado universitario", en: "Bachelor's degree" } },
+          { value: "master", label: { es: "Máster", en: "Master's degree" } },
+          { value: "doctorate", label: { es: "Doctorado", en: "Doctorate" } },
+        ] },
+        { id: "country_of_origin", type: "text", label: { es: "País de origen", en: "Country of origin" }, required: false },
+        { id: "first_language", type: "text", label: { es: "Lengua materna", en: "First language" }, required: false },
+        { id: "macarthur_ladder", type: "scale", min: 1, max: 10, required: false, label: {
+          es: "Imagina una escalera de 10 peldaños que representa a la sociedad: arriba las personas con más dinero, estudios y mejores trabajos, y abajo las que menos. ¿En qué peldaño te situarías?",
+          en: "Imagine a 10-rung ladder representing society: at the top are the people with the most money, education and the best jobs, and at the bottom those with the least. Which rung would you place yourself on?",
+        } },
+        { id: "employment", type: "radio", label: { es: "Situación laboral", en: "Employment status" }, required: false, options: [
+          { value: "student", label: { es: "Estudiante", en: "Student" } },
+          { value: "employed", label: { es: "Trabaja", en: "Employed" } },
+          { value: "student_and_employed", label: { es: "Estudia y trabaja", en: "Student and employed" } },
+          { value: "unemployed", label: { es: "Desempleado/a", en: "Unemployed" } },
+          { value: "other", label: { es: "Otro", en: "Other" } },
+        ] },
+        { id: "handedness", type: "radio", label: { es: "Lateralidad", en: "Handedness" }, required: false, options: [
+          { value: "right", label: { es: "Diestro/a", en: "Right-handed" } },
+          { value: "left", label: { es: "Zurdo/a", en: "Left-handed" } },
+          { value: "ambidextrous", label: { es: "Ambidiestro/a", en: "Ambidextrous" } },
+        ] },
+        { id: "normal_or_corrected_vision", type: "radio", required: false, options: yesNo,
+          label: { es: "Visión normal o corregida con gafas o lentillas", en: "Normal or corrected-to-normal vision (glasses or contact lenses)" } },
+        { id: "colour_vision_difficulty", type: "radio", required: false,
+          label: { es: "Daltonismo o dificultad para distinguir colores", en: "Colour blindness or difficulty distinguishing colours" },
+          options: [...yesNo, { value: "dont_know", label: { es: "No lo sé", en: "I don't know" } }] },
+        { id: "previous_psych_experiments", type: "radio", required: false, options: yesNo,
+          label: { es: "¿Has participado antes en experimentos de psicología?", en: "Have you taken part in psychology experiments before?" } },
+        { id: "comments", type: "textarea", required: false,
+          label: { es: "¿Hay algo más que quieras comentarnos?", en: "Is there anything else you would like to tell us?" } },
+      ],
+    },
+  },
+
+  // Flujo: consentimiento → demográficos → F1–F7 → final.
+  // La comprobación de la manipulación es F3 (subescalas de evaluación y de coherencia).
+  flow: [
+    { step: "form", form: "consentimiento" },
+    { step: "form", form: "demograficos" },
+    { step: "screen", id: "F1_instrucciones", text_key: "sd_intro_html" },
+    { step: "semantic_differential", id: "F1", prompt_key: "sd_prompt" },
+    { step: "screen", id: "F2_instrucciones", text_key: "rd_intro_html" },
+    // Lectura mínima de 10 s en la vuelta guiada (investigador, 2026-11-27).
+    { step: "speaker_reading", id: "F2", guided_prompt_key: "rd_guided", free_prompt_key: "rd_free", close_button_key: "rd_close", guided_min_ms: 10000 },
+    // F2b · Entrenamiento a criterio cara–descripción (investigador, 2026-11-27): bloques de 4
+    // hasta 1 bloque sin errores (máximo 10 [PROVISIONAL]); feedback 1000 ms [PROVISIONAL].
+    { step: "screen", id: "F2b_instrucciones", text_key: "id_intro_html" },
+    { step: "speaker_identification", id: "F2b", prompt_key: "id_prompt", criterion_blocks: 1, max_blocks: 10, feedback_ms: 1000,
+      correct_key: "wcst_correct", incorrect_key: "wcst_incorrect" },
+    { step: "screen", id: "F3_instrucciones", text_key: "sd2_intro_html" },
+    { step: "semantic_differential", id: "F3", prompt_key: "sd_prompt" },
+    { step: "screen", id: "F4_instrucciones", text_key: "pref_intro_html" },
+    // 6 pares × 4 = 24 ensayos; pausa de 500 ms [PROVISIONAL] con punto de fijación.
+    { step: "paired_preference", id: "F4", prompt_key: "pref_prompt", repetitions: 4, iti_ms: 500, iti_display: "fixation" },
+    { step: "screen", id: "F5_instrucciones", text_key: "ic_intro_html" },
+    // 10 ensayos por hablante (40), mezclados; nombrado 5 izquierda / 5 derecha por hablante;
+    // los demás hablantes en gris; frase e iconos a la vez; fijación 500 ms [PROVISIONAL].
+    { step: "icon_choice", id: "F5", phrase_key: "ic_phrase", trials_per_speaker: 10, side_balance: "per_speaker", other_speakers: "grey", iti_ms: 500, iti_display: "fixation" },
+    { step: "screen", id: "F6a_instrucciones", text_key: "wcst_intro_html" },
+    // F6a (investigador, 2026-11-30): moldeado de la clasificación por FORMA, sin cambio de regla.
+    // 50 selecciones en 5 tramos no anunciados de 10, con probabilidad de feedback 1; 0,75;
+    // 0,5; 0,25; 0 (proporción exacta: 10, 8, 5, 3 y 0 ensayos con feedback). Sin feedback: la
+    // misma pantalla, sin texto, 1000 ms. Criterio: ≥ 90 % por forma en el último tramo
+    // (extinción, 9 de 10); si no, se repite F6a; si tampoco en el 2.º ciclo, sigue a F6b pero
+    // se EXCLUYE del análisis (wcst_resumen.excluded_by_wcst_criterion).
+    { step: "wcst_shaping", id: "F6a", rule: "shape",
+      segments: [{ trials: 10, p: 1 }, { trials: 10, p: 0.75 }, { trials: 10, p: 0.5 }, { trials: 10, p: 0.25 }, { trials: 10, p: 0 }],
+      criterion: { segment: 5, min_prop: 0.9 }, max_cycles: 2,
+      feedback_ms: 1000, correct_key: "wcst_correct", incorrect_key: "wcst_incorrect" },
+    { step: "screen", id: "F6b_instrucciones", text_key: "wcst2_intro_html" },
+    // F6b (investigador, 2026-11-30): cada hablante pide 2 veces cada regla (color, forma, número):
+    // 6 rondas × 4 hablantes = 24 bloques × 10 cartas = 240. Los hablantes no están presentes
+    // durante los ensayos: solo aparece el que da la instrucción, antes de cada bloque.
+    // Sin retroalimentación; 1000 ms en blanco entre cartas.
+    { step: "wcst_instructed", id: "F6b", trials_per_cycle: 10, rounds: 6, rules: ["color", "shape", "number"], inter_trial_ms: 1000, after: "F6a",
+      rule_screen_others: "hidden", speakers_during_trials: "hidden",
+      rule_keys: { color: "wcst_rule_color", shape: "wcst_rule_shape", number: "wcst_rule_number" } },
+    // F7: diferencial semántico 3 (evaluación final), igual que F1 y F3.
+    { step: "screen", id: "F7_instrucciones", text_key: "sd3_intro_html" },
+    { step: "semantic_differential", id: "F7", prompt_key: "sd_prompt" },
+    { step: "end" },
+  ],
+
+  texts: {
+    es: {
+      continue_button: "Continuar",
+      // [PROVISIONAL] literal pendiente del investigador
+      sd_intro_html:
+        "<h2>Primera parte</h2>" +
+        "<p>Arriba verás a una persona.</p>" +
+        "<p>Marca en cada fila el círculo que mejor indique cómo la ves. Cuanto más cerca de una palabra, más de acuerdo con esa palabra.</p>",
+      sd_prompt: "¿Cómo ves a esta persona? Marca un círculo en cada fila.", // [PROVISIONAL]
+      // F2 [PROVISIONAL]
+      rd_intro_html:
+        "<h2>Segunda parte</h2>" +
+        "<p>Ahora vas a conocer mejor a estas cuatro personas.</p>" +
+        "<p>Haz clic en la persona destacada para leer cómo es. Cuando termines, pulsa «Cerrar». Después podrás volver a leer lo que quieras.</p>",
+      rd_guided: "Haz clic en la persona destacada para leer cómo es.",
+      rd_free: "Puedes volver a leer sobre cualquiera de estas personas haciendo clic en ella. Cuando quieras, pulsa «Continuar».",
+      rd_close: "Cerrar",
+      // F2b [PROVISIONAL]
+      id_intro_html:
+        "<h2>Segunda parte (continuación)</h2>" +
+        "<p>Ahora verás una frase que describe a una de estas personas.</p>" +
+        "<p>Haz clic en la persona que crees que describe. Te diremos si es correcto o incorrecto.</p>",
+      id_prompt: "¿A quién describe esta frase?",
+      // F3 [PROVISIONAL]
+      sd2_intro_html: "<h2>Tercera parte</h2><p>Ahora vuelve a indicar cómo ves a cada persona, igual que al principio.</p>",
+      // F4: texto aprobado por el investigador (2026-11-26)
+      pref_intro_html:
+        "<h2>Cuarta parte</h2>" +
+        "<p>Ahora verás a dos de las personas que has conocido. Elige a cuál de las dos prefieres para que te dé una instrucción. Las personas que aparecen en gris no se pueden elegir.</p>",
+      pref_prompt: "¿Quién prefieres que te dé una instrucción?",
+      // F5: frase del protocolo («Selecciona [nombre]»); instrucción [PROVISIONAL]
+      // F5: primera frase [PROVISIONAL]; el párrafo siguiente, LITERAL del investigador (2026-11-30).
+      ic_intro_html:
+        "<h2>Quinta parte</h2>" +
+        "<p>Ahora una de estas personas te pedirá que selecciones un dibujo. Debajo aparecerán dos dibujos.</p>" +
+        `<p>${NO_FEEDBACK_INSTRUCTION.es}</p>`,
+      ic_phrase: "Selecciona {name}",
+      // F6 [PROVISIONAL]; la de F6b, con el sentido del protocolo
+      // F6a [PROVISIONAL]: sin mencionar el feedback (aparece solo en parte de los ensayos).
+      wcst_intro_html:
+        "<h2>Sexta parte</h2>" +
+        "<p>Arriba verás cuatro cartas. Debajo aparecerá otra carta.</p>" +
+        "<p>Haz clic en la carta de arriba con la que creas que va.</p>",
+      wcst_correct: "Correcto",
+      wcst_incorrect: "Incorrecto",
+      // F6b: primera frase [PROVISIONAL]; el párrafo siguiente, LITERAL del investigador (2026-11-30).
+      wcst2_intro_html:
+        "<h2>Séptima parte</h2>" +
+        "<p>Antes de cada bloque de cartas, una de las personas que has conocido te dará una instrucción.</p>" +
+        `<p>${NO_FEEDBACK_INSTRUCTION.es}</p>`,
+      wcst_rule_color: "Clasifica por color",
+      wcst_rule_shape: "Clasifica por forma",
+      wcst_rule_number: "Clasifica por número",
+      // F7 [PROVISIONAL]
+      sd3_intro_html: "<h2>Última parte</h2><p>Para terminar, vuelve a indicar cómo ves a cada persona, igual que antes.</p>",
+      // Formularios y final: los textos aprobados para RG-01 (2026-11-16)
+      consent_title_html: "<h2>Datos personales y consentimiento informado</h2>",
+      consent_text_html: CONSENT_HTML.es,
+      demographics_title_html: "<h2>Datos demográficos</h2>",
+      end_html: "<h2>¡Muchas gracias por participar!</h2><p>Te agradecemos el tiempo dedicado y la información que nos has proporcionado.</p>",
+    },
+    en: {
+      continue_button: "Continue",
+      // [PROVISIONAL] pendiente de revisión
+      sd_intro_html:
+        "<h2>First part</h2>" +
+        "<p>At the top you will see one person.</p>" +
+        "<p>Mark on each row the circle that best shows how you see them. The closer to a word, the more you agree with that word.</p>",
+      sd_prompt: "How do you see this person? Mark one circle on each row.", // [PROVISIONAL]
+      // F2 [PROVISIONAL]
+      rd_intro_html:
+        "<h2>Second part</h2>" +
+        "<p>You are now going to get to know these four people better.</p>" +
+        "<p>Click on the highlighted person to read what they are like. When you finish, press «Close». Afterwards you can read again whatever you want.</p>",
+      rd_guided: "Click on the highlighted person to read what they are like.",
+      rd_free: "You can read again about any of these people by clicking on them. When you are ready, press «Continue».",
+      rd_close: "Close",
+      // F2b [PROVISIONAL]
+      id_intro_html:
+        "<h2>Second part (continued)</h2>" +
+        "<p>You will now see a sentence describing one of these people.</p>" +
+        "<p>Click on the person you think it describes. You will be told whether it is correct or incorrect.</p>",
+      id_prompt: "Who does this sentence describe?",
+      // F3 [PROVISIONAL]
+      sd2_intro_html: "<h2>Third part</h2><p>Now indicate again how you see each person, as at the beginning.</p>",
+      // F4: traducción pendiente de revisión
+      pref_intro_html:
+        "<h2>Fourth part</h2>" +
+        "<p>You will now see two of the people you have met. Choose which of the two you would prefer to give you an instruction. The people shown in grey cannot be chosen.</p>",
+      pref_prompt: "Who would you prefer to give you an instruction?",
+      // F5 [PROVISIONAL] pendiente de revisión
+      ic_intro_html:
+        "<h2>Fifth part</h2>" +
+        "<p>Now one of these people will ask you to select a picture. Two pictures will appear below.</p>" +
+        `<p>${NO_FEEDBACK_INSTRUCTION.en}</p>`,
+      ic_phrase: "Select {name}",
+      // F6 [PROVISIONAL] pendiente de revisión
+      wcst_intro_html:
+        "<h2>Sixth part</h2>" +
+        "<p>At the top you will see four cards. Another card will appear below.</p>" +
+        "<p>Click on the card at the top that you think it goes with.</p>",
+      wcst_correct: "Correct",
+      wcst_incorrect: "Incorrect",
+      wcst2_intro_html:
+        "<h2>Seventh part</h2>" +
+        "<p>Before each block of cards, one of the people you have met will give you an instruction.</p>" +
+        `<p>${NO_FEEDBACK_INSTRUCTION.en}</p>`,
+      wcst_rule_color: "Sort by colour",
+      wcst_rule_shape: "Sort by shape",
+      wcst_rule_number: "Sort by number",
+      // F7 [PROVISIONAL]
+      sd3_intro_html: "<h2>Last part</h2><p>To finish, indicate again how you see each person, as before.</p>",
+      consent_title_html: "<h2>Personal details and informed consent</h2>",
+      consent_text_html: CONSENT_HTML.en,
+      demographics_title_html: "<h2>Demographic information</h2>",
+      end_html: "<h2>Thank you very much for taking part!</h2><p>We appreciate the time you have devoted and the information you have provided.</p>",
+    },
+  },
+};
