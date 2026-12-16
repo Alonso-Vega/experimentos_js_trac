@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <!-- Título neutro, sin datos del estudio, como VC-01 v1.0 (lo ven los participantes en la pestaña). -->
+  <title>Estudio</title>
+  <!-- Rutas ./motor/: el motor es la copia propia de este experimento. Así una copia
+       congelada en publicado/vX.Y/ funciona sin reescribir nada. -->
+  <link rel="stylesheet" href="./motor/vendor/jspsych-8.2.3/jspsych.css">
+  <link rel="stylesheet" href="./motor/presentacion/estilos.css">
+  <script src="./motor/vendor/jspsych-8.2.3/jspsych.min.js"></script>
+</head>
+<body>
+  <div id="lab-app"></div>
+  <script type="module">
+    import config from "./config.js";
+    import { runStudy } from "./motor/presentacion/runner.js";
+    // Si el estudio tiene archivos propios (exportar.js), impórtalo y añade extraExports.
+    runStudy({ config, mount: document.getElementById("lab-app") });
+  </script>
+</body>
+</html>
